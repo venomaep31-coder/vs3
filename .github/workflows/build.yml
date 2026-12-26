@@ -1,0 +1,18 @@
+name: Build Installer
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          New-Item -ItemType Directory -Force Source
+          if (Test-Path Plugin.cpp) { Move-Item Plugin.cpp Source -Force }
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel 4
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VokalEQ-Setup
+          path: output/VokalEQ-Setup.exe
+          if-no-files-found: error
